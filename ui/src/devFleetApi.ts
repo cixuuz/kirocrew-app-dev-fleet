@@ -9,12 +9,13 @@
  * must run at a strict tier with credentials bind-masked: only a gateway-driven
  * spawn gets that. `postGateway` targets that namespace.
  *
- * Make live and Restart are Kiro Crew's own routes, which name no app:
- * `CUTOVER_PATH` (the live-target cutover, the machine owner's alone) and
+ * Make live, Restore installed build and Restart are Kiro Crew's own routes, which name no
+ * app: `CUTOVER_PATH` (the live-target cutover) and `RESTORE_PATH` (its way back), both the
+ * machine owner's alone, and
  * `RESTART_PATH` (the restart Settings → About uses). `postHost` sends them with
  * the page's session. The built-in's compiled page called its routes as dashboard
  * code; this bundle calls them through the scoped client, which admits only what
- * `permissions.api` declares, each of the two by its exact entry.
+ * `permissions.api` declares, each by its exact entry.
  *
  * A refusal is a `DevFleetApiError` carrying the status, the raw body and the
  * backend's own sentence (`{"error": ...}`), so the page can tell a state to act
@@ -127,12 +128,14 @@ export function postGateway<T = any>(path: string, body: unknown): Promise<T> {
 
 /** The gateway's live-target cutover: Make live, its staged cancel and its undo. */
 export const CUTOVER_PATH = '/api/gateway/live-target/cutover'
+/** The gateway's way back from a cutover to the installed build. */
+export const RESTORE_PATH = '/api/gateway/live-target/restore'
 /** Kiro Crew's own restart, the one Settings → About uses. */
 export const RESTART_PATH = '/api/restart'
 
-/** POST to one of Kiro Crew's own routes (`CUTOVER_PATH`, `RESTART_PATH`). */
+/** POST to one of Kiro Crew's own routes (`CUTOVER_PATH`, `RESTORE_PATH`, `RESTART_PATH`). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function postHost<T = any>(path: typeof CUTOVER_PATH | typeof RESTART_PATH, body: unknown): Promise<T> {
+export function postHost<T = any>(path: typeof CUTOVER_PATH | typeof RESTORE_PATH | typeof RESTART_PATH, body: unknown): Promise<T> {
   return request<T>(
     '',
     {
